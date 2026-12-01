@@ -17,7 +17,8 @@ return {
             require("mason-lspconfig").setup({
                 -- gopls は mise で管理するため含めない
                 -- Vue は vue_ls（Volar）+ ts_ls（TypeScript プラグイン経由）のハイブリッド構成
-                ensure_installed = { "lua_ls", "vue_ls", "ts_ls" },
+                -- eslint: プロジェクトの ESLint 設定で診断 / tailwindcss: クラス名補完（Next.js 向け）
+                ensure_installed = { "lua_ls", "vue_ls", "ts_ls", "eslint", "tailwindcss" },
             })
 
             -- 2. require('lspconfig').xxx.setup() は使わず、
