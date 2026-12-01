@@ -7,7 +7,8 @@ return {
         "neovim/nvim-lspconfig",
         dependencies = {
             -- Luaのためにmasonを導入（config = true で自動初期化）
-            { "mason-org/mason.nvim",           config = true },
+            -- PATH は append にして、mise 管理の gopls / go を Mason の bin より優先させる
+            { "mason-org/mason.nvim",           opts = { PATH = "append" } },
             { "mason-org/mason-lspconfig.nvim" },
             "saghen/blink.cmp", -- capabilities の取得に使う
         },
