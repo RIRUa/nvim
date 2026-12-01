@@ -15,7 +15,8 @@ return {
             -- 1. Mason で管理したい LSP を自動インストール対象にする
             require("mason-lspconfig").setup({
                 -- gopls は mise で管理するため含めない
-                ensure_installed = { "lua_ls" },
+                -- Vue は vue_ls（Volar）+ ts_ls（TypeScript プラグイン経由）のハイブリッド構成
+                ensure_installed = { "lua_ls", "vue_ls", "ts_ls" },
             })
 
             -- 2. require('lspconfig').xxx.setup() は使わず、
@@ -34,6 +35,20 @@ return {
                         },
                     },
                 },
+            })
+
+            -- Vue: vue_ls は template/style を担当し、<script> の TS は ts_ls に任せる。
+            -- ts_ls に @vue/typescript-plugin を読み込ませて .vue 内の型情報を扱えるようにする
+            local vue_plugin = {
+                name = "@vue/typescript-plugin",
+                location = vim.fn.stdpath("data")
+                    .. "/mason/packages/vue-language-server/node_modules/@vue/language-server",
+                languages = { "vue" },
+                configNamespace = "typescript",
+            }
+            vim.lsp.config("ts_ls", {
+                init_options = { plugins = { vue_plugin } },
+                filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact", "vue" },
             })
         end,
     },

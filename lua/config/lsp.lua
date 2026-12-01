@@ -5,7 +5,7 @@
 -- LSP共通設定 (有効化 & キーマッピング)
 -- ========================================
 
-vim.lsp.enable({ "lua_ls", "gopls" })
+vim.lsp.enable({ "lua_ls", "gopls", "vue_ls", "ts_ls" })
 
 -- 0.11 標準の gr* マッピングは自前の `gr`（references）と接頭辞が衝突し、
 -- `gr` 入力後に timeoutlen 分待たされるため削除する
