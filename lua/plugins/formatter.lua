@@ -20,7 +20,7 @@ return {
             },
 
             format_on_save = {
-                timeout_ms = 500,
+                timeout_ms = 3000, -- Prettier は起動が遅いため長めにする
                 lsp_format = "fallback",
             },
         },
