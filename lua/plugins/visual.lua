@@ -38,6 +38,32 @@ return {
                         vim.api.nvim_set_hl(0, ("WinBg%s_%s"):format(kind, name), hl)
                     end
                 end
+
+                -- ポップアップ系のウィンドウ（K の hover・診断・補完メニューなど。Telescope は元のまま）は
+                -- 透過や暗い背景だと見づらいので、エディタ背景より暗い黒の背景に統一する
+                local float_bg = "#000000"
+                local function set_bg(name, bg, fg)
+                    local hl = vim.api.nvim_get_hl(0, { name = name, link = false })
+                    hl.bg = bg
+                    hl.fg = fg or hl.fg
+                    vim.api.nvim_set_hl(0, name, hl)
+                end
+                for _, name in ipairs({
+                    "NormalFloat", "Pmenu", "WhichKeyNormal",
+                    "BlinkCmpMenu", "BlinkCmpDoc", "BlinkCmpSignatureHelp",
+                }) do
+                    set_bg(name, float_bg, name == "NormalFloat" and c.fg or nil)
+                end
+                for _, name in ipairs({
+                    "FloatBorder", "PmenuBorder", "WhichKeyBorder",
+                    "BlinkCmpMenuBorder", "BlinkCmpDocBorder", "BlinkCmpSignatureHelpBorder",
+                }) do
+                    set_bg(name, float_bg, float_bg) -- 枠（solid = 空白 1 マス）を背景と同じ色にして、見えないパディングにする
+                end
+                set_bg("PmenuSel", "#2f3550") -- 補完の選択行は背景より明るくして目立たせる
+                -- hover 内のコードブロック（render-markdown）も窓と同じ背景にする
+                vim.api.nvim_set_hl(0, "RenderMarkdownCode", { bg = float_bg })
+                vim.api.nvim_set_hl(0, "RenderMarkdownCodeInline", { bg = float_bg, fg = c.cyan })
             end
 
             -- filetype / buftype から背景の種類を決める（該当なしは通常窓の Active、nil は透過のまま）
@@ -77,8 +103,21 @@ return {
             local function apply_window_bg()
                 local current = vim.api.nvim_get_current_win()
                 for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-                    -- フローティングウィンドウ（補完・hover など）は触らない
-                    if vim.api.nvim_win_get_config(win).relative == "" then
+                    if vim.api.nvim_win_get_config(win).relative ~= "" then
+                        -- フローティングウィンドウ（hover など）は開いた元の窓の winhighlight を引き継ぐため、
+                        -- 自前の WinBg* が残っていると NormalFloat の背景が効かない。その項目だけ取り除く
+                        local winhl = vim.wo[win].winhighlight
+                        local entries = {}
+                        for entry in vim.gsplit(winhl, ",", { plain = true, trimempty = true }) do
+                            if not entry:find(":WinBg", 1, true) then
+                                table.insert(entries, entry)
+                            end
+                        end
+                        local new = table.concat(entries, ",")
+                        if new ~= winhl then
+                            vim.wo[win].winhighlight = new
+                        end
+                    else
                         local winhl = vim.wo[win].winhighlight
                         -- 自前の設定が入っていなければ、他プラグイン（neo-tree 等）の設定として保存する
                         if not winhl:find("WinBg", 1, true) then

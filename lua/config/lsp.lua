@@ -47,7 +47,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
             vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = buf, desc = "Go to definition" })
         end
         if client:supports_method("textDocument/hover") then
-            vim.keymap.set("n", "<leader>k", function() vim.lsp.buf.hover({ border = "single" }) end,
+            vim.keymap.set("n", "<leader>k", function() vim.lsp.buf.hover() end,
                 { buffer = buf, desc = "Show hover documentation" })
         end
         if client:supports_method("textDocument/references") then

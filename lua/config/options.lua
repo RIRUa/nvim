@@ -15,6 +15,7 @@ vim.opt.cursorline = true
 
 vim.opt.winblend = 0 -- ウィンドウの不透明度
 vim.opt.pumblend = 0 -- ポップアップメニューの不透明度
+vim.opt.winborder = "solid" -- フローティングウィンドウ（K の hover・診断など）の枠。背景と同じ色にして、見えないパディングとして使う
 
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
