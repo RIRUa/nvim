@@ -42,6 +42,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `lua/config/vscode.lua` が VSCode のユーザー設定（macOS は `~/Library/Application Support/Code/User/settings.json`）とカレントの `.vscode/settings.json`（後者が優先、JSONC 対応）を読み、`lua/plugins/filer.lua` の neo-tree に渡す。`explorer.fileNesting.patterns` は `nesting_rules`（`${capture}` のみ対応、`${basename}` 等は無視）、`files.exclude` の `true` のものは `never_show_by_pattern`（`visible = true` でも隠れる。`when` 付きは非対応）に変換する。読み込みは起動時のカレントディレクトリ基準で、起動後の設定変更は再起動するまで反映されない。
 
+同じ設定は `require("config.vscode").setup_editor()`（`init.lua` から呼ぶ）でエディタ側にも反映する。対象は `files.eol`・`files.encoding`（新規ファイルに適用。既存ファイルは `fileencodings` で UTF-8 → 指定文字コードの順に試す）、`files.insertFinalNewline`/`trimFinalNewlines`/`trimTrailingWhitespace`（`BufWritePre`）、`editor.tabSize`/`indentSize`/`insertSpaces`/`detectIndentation`（`FileType`。detectIndentation は先頭 200 行からの簡易推定）、および `"[go]"` のような言語別上書き。VSCode 側に指定が無い項目は Neovim の設定を変えない。`.editorconfig` は後から適用されるため、あればそちらが優先される。conform.nvim の `format_on_save` とは別に `BufWritePre` が走る点に注意。
+
 ### プラグインスペットの構成
 
 `lua/plugins/` は役割別にファイルが分かれている（`filer`=neo-tree, `finder`=telescope, `git`=gitsigns, `tab`=barbar, `status_line`=lualine, `visual`=tokyonight/bongo-cat, `treesitter`, `editor`=hlchunk など）。キーマップは各プラグインのスペック内（`keys` または `config`）で定義されており、集中管理ファイルはない。
