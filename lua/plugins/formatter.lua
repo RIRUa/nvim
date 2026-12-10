@@ -8,6 +8,8 @@ return {
             formatters_by_ft = {
                 lua = { "stylua" },
                 go = { "gofmt" },
+                -- Python: import 整理 → フォーマット（ruff は Mason 版を使用）
+                python = { "ruff_organize_imports", "ruff_format" },
                 -- Prettier（プロジェクトの node_modules/.bin を優先し、無ければ Mason 版を使う）
                 vue = { "prettier" },
                 javascript = { "prettier" },

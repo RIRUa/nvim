@@ -18,7 +18,8 @@ return {
                 -- gopls は mise で管理するため含めない
                 -- Vue は vue_ls（Volar）+ ts_ls（TypeScript プラグイン経由）のハイブリッド構成
                 -- eslint: プロジェクトの ESLint 設定で診断 / tailwindcss: クラス名補完（Next.js 向け）
-                ensure_installed = { "lua_ls", "vue_ls", "ts_ls", "eslint", "tailwindcss" },
+                -- Python: basedpyright（型チェック・補完）+ ruff（lint / フォーマット）
+                ensure_installed = { "lua_ls", "vue_ls", "ts_ls", "eslint", "tailwindcss", "basedpyright", "ruff" },
             })
 
             -- 2. require('lspconfig').xxx.setup() は使わず、
@@ -37,6 +38,44 @@ return {
                         },
                     },
                 },
+            })
+
+            -- Python (uv): uv は仮想環境をプロジェクト直下の .venv に作る。
+            -- ルートは uv.lock / pyproject.toml で判定し、.venv の python を basedpyright に教える
+            local python_root_markers = { "uv.lock", "pyproject.toml", "pyrightconfig.json", ".git" }
+            vim.lsp.config("basedpyright", {
+                root_markers = python_root_markers,
+                before_init = function(_, config)
+                    local root = config.root_dir
+                    if not root then
+                        return
+                    end
+                    local python = root .. "/.venv/bin/python"
+                    if vim.fn.executable(python) == 1 then
+                        config.settings = vim.tbl_deep_extend("force", config.settings or {}, {
+                            python = { pythonPath = python },
+                        })
+                    end
+                end,
+                settings = {
+                    basedpyright = {
+                        -- import の整理は ruff に任せる
+                        disableOrganizeImports = true,
+                        analysis = {
+                            typeCheckingMode = "standard",
+                            autoSearchPaths = true,
+                            useLibraryCodeForTypes = true,
+                        },
+                    },
+                },
+            })
+
+            -- ruff は lint / フォーマット専用。hover は basedpyright と重複するので無効化する
+            vim.lsp.config("ruff", {
+                root_markers = python_root_markers,
+                on_attach = function(client)
+                    client.server_capabilities.hoverProvider = false
+                end,
             })
 
             -- Vue: vue_ls は template/style を担当し、<script> の TS は ts_ls に任せる。
