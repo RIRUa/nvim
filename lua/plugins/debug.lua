@@ -9,7 +9,7 @@ return {
         dependencies = {
             "rcarriga/nvim-dap-ui",
             "nvim-neotest/nvim-nio", -- nvim-dap-ui の依存
-            "leoluz/nvim-dap-go", -- delve のアダプタ・Go 用の構成を提供
+            "leoluz/nvim-dap-go",    -- delve のアダプタ・Go 用の構成を提供
         },
         keys = {
             { "<leader>db", function() require("dap").toggle_breakpoint() end, desc = "Debug: ブレークポイント切替" },
@@ -28,7 +28,9 @@ return {
         config = function()
             local dap, dapui = require("dap"), require("dapui")
 
-            -- delve（dlv）は Mason が導入し、PATH 経由で見つける
+            -- delve（dlv）は環境ごとに用意する（Mason では導入しない）
+            -- 基本は Docker 内の air + dlv に接続して使うため、その場合ホスト側の dlv は不要。
+            -- ローカルでのデバッグ（<leader>dt など）には PATH 上の dlv が必要
             require("dap-go").setup()
             dapui.setup()
 
@@ -54,7 +56,8 @@ return {
                         local name, mapping = line:match("^(.-)\t(.*)$")
                         -- 例: 0.0.0.0:49153->2345/tcp  → ホスト側 49153
                         for host_port, cport in (mapping or ""):gmatch(":(%d+)%->(%d+)/tcp") do
-                            table.insert(ports, { port = tonumber(host_port), label = ("%s  :%s -> %s"):format(name, host_port, cport) })
+                            table.insert(ports,
+                                { port = tonumber(host_port), label = ("%s  :%s -> %s"):format(name, host_port, cport) })
                         end
                     end
                 end
@@ -68,7 +71,11 @@ return {
                         prompt = "接続するコンテナ:",
                         format_item = function(item) return item.label end,
                     }, function(choice)
-                        coroutine.resume(co, choice and choice.port)
+                        -- 標準の vim.ui.select はコールバックを同期で呼ぶ。yield より前に
+                        -- resume すると失敗して固まるので、次のループに回す
+                        vim.schedule(function()
+                            coroutine.resume(co, choice and choice.port)
+                        end)
                     end)
                     return coroutine.yield()
                 end
@@ -105,3 +112,4 @@ return {
         end,
     },
 }
+
