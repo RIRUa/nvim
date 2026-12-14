@@ -32,19 +32,61 @@ return {
             require("dap-go").setup()
             dapui.setup()
 
-            -- Docker 内の air + dlv（headless :2345）へ接続する構成
+            -- Docker 内の air + dlv（headless）へ接続する構成
+            -- dap-go の "go" アダプタは port 指定時にローカルで dlv を起動してしまうため、
+            -- 接続だけ行う専用アダプタ "go_remote" を使う
+            dap.adapters.go_remote = function(callback, config)
+                callback({ type = "server", host = config.host or "127.0.0.1", port = config.port })
+            end
+
+            -- ホスト側の公開ポートを決める（コンテナのポートが不定のため実行時に解決）
+            -- 1. 環境変数 DAP_REMOTE_PORT  2. docker ps の公開ポート一覧から選択  3. 手入力
+            local function resolve_port()
+                local env = tonumber(vim.env.DAP_REMOTE_PORT)
+                if env then
+                    return env
+                end
+
+                local ports = {}
+                local out = vim.fn.systemlist({ "docker", "ps", "--format", "{{.Names}}\t{{.Ports}}" })
+                if vim.v.shell_error == 0 then
+                    for _, line in ipairs(out) do
+                        local name, mapping = line:match("^(.-)\t(.*)$")
+                        -- 例: 0.0.0.0:49153->2345/tcp  → ホスト側 49153
+                        for host_port, cport in (mapping or ""):gmatch(":(%d+)%->(%d+)/tcp") do
+                            table.insert(ports, { port = tonumber(host_port), label = ("%s  :%s -> %s"):format(name, host_port, cport) })
+                        end
+                    end
+                end
+
+                if #ports == 1 then
+                    return ports[1].port
+                elseif #ports > 1 then
+                    -- nvim-dap の設定関数は coroutine 内で呼ばれるので、選択結果を yield で受け取る
+                    local co = coroutine.running()
+                    vim.ui.select(ports, {
+                        prompt = "接続するコンテナ:",
+                        format_item = function(item) return item.label end,
+                    }, function(choice)
+                        coroutine.resume(co, choice and choice.port)
+                    end)
+                    return coroutine.yield()
+                end
+                return tonumber(vim.fn.input("dlv のホスト側ポート: "))
+            end
+
             -- コンテナ内のソースの場所は環境変数 DAP_REMOTE_ROOT で変更できる（既定 /app）
             -- substitutePath がズレるとブレークポイントが止まらない
             table.insert(dap.configurations.go, {
-                type = "go",
-                name = "Attach (docker :2345)",
+                type = "go_remote",
+                name = "Attach (docker)",
                 mode = "remote",
                 request = "attach",
                 host = "127.0.0.1",
-                port = 2345,
-                substitutePath = {
-                    { from = vim.fn.getcwd(), to = vim.env.DAP_REMOTE_ROOT or "/app" },
-                },
+                port = resolve_port,
+                substitutePath = function()
+                    return { { from = vim.fn.getcwd(), to = vim.env.DAP_REMOTE_ROOT or "/app" } }
+                end,
             })
 
             -- デバッグ開始 / 終了に合わせて UI を自動で開閉する
