@@ -33,6 +33,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### デバッガ（DAP）
 
 `lua/plugins/debug.lua` に nvim-dap + nvim-dap-ui + nvim-dap-go（delve）がある。`delve` は `lua/plugins/lsp.lua` の mason-tool-installer で導入する。キーマップは `<leader>d*`（`db` ブレークポイント, `dc` 開始/続行, `dn`/`di`/`do` ステップ, `dt` Go テストのデバッグ, `du` UI 切替 など）。`<leader>b` は neo-tree 専用のため使わない。
+Docker 内の air + dlv（`:2345`）へ接続する構成 `Attach (docker :2345)` も追加済み。コンテナ内のソースパスは環境変数 `DAP_REMOTE_ROOT`（既定 `/app`）で指定し、`substitutePath` でホストのカレントと対応付ける。
 
 ### 補完・スニペット
 
