@@ -32,6 +32,21 @@ return {
             require("dap-go").setup()
             dapui.setup()
 
+            -- Docker 内の air + dlv（headless :2345）へ接続する構成
+            -- コンテナ内のソースの場所は環境変数 DAP_REMOTE_ROOT で変更できる（既定 /app）
+            -- substitutePath がズレるとブレークポイントが止まらない
+            table.insert(dap.configurations.go, {
+                type = "go",
+                name = "Attach (docker :2345)",
+                mode = "remote",
+                request = "attach",
+                host = "127.0.0.1",
+                port = 2345,
+                substitutePath = {
+                    { from = vim.fn.getcwd(), to = vim.env.DAP_REMOTE_ROOT or "/app" },
+                },
+            })
+
             -- デバッグ開始 / 終了に合わせて UI を自動で開閉する
             dap.listeners.after.event_initialized["dapui_config"] = function()
                 dapui.open()
