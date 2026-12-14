@@ -19,7 +19,18 @@ return {
             { "<leader>di", function() require("dap").step_into() end, desc = "Debug: ステップイン" },
             { "<leader>do", function() require("dap").step_out() end, desc = "Debug: ステップアウト" },
             { "<leader>dr", function() require("dap").run_last() end, desc = "Debug: 直前の構成を再実行" },
-            { "<leader>dx", function() require("dap").terminate() end, desc = "Debug: 終了" },
+            -- attach（コンテナの dlv へ接続）では切断だけにする。terminate() は dlv とサーバーごと
+            -- 終了させるため、同じ操作で再接続できなくなる
+            { "<leader>dx", function()
+                local dap = require("dap")
+                local session = dap.session()
+                if session and session.config.request == "attach" then
+                    dap.disconnect({ terminateDebuggee = false })
+                    require("dapui").close()
+                else
+                    dap.terminate()
+                end
+            end, desc = "Debug: 終了" },
             { "<leader>dt", function() require("dap-go").debug_test() end, desc = "Debug: カーソル位置の Go テスト" },
             { "<leader>dT", function() require("dap-go").debug_last_test() end, desc = "Debug: 直前の Go テストを再実行" },
             { "<leader>du", function() require("dapui").toggle() end, desc = "Debug: UI 切替" },
