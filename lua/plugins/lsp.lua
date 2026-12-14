@@ -101,6 +101,7 @@ return {
             ensure_installed = {
                 "tree-sitter-cli", -- nvim-treesitter (main) のパーサービルドに必要
                 "prettier", -- conform.nvim の Vue / JS / TS 等のフォーマッタ
+                "delve", -- Go のデバッガ（nvim-dap-go が dlv を使う）
             },
         },
     },

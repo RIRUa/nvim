@@ -30,6 +30,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 新しい言語サーバーを追加する場合は、(1) `lua/config/lsp.lua` の `vim.lsp.enable` に追加、(2) 必要なら `lua/plugins/lsp.lua` の `ensure_installed` と `vim.lsp.config` に追加、の両方が必要。
 - `lua/plugins/formatter.lua`: conform.nvim（Lua は `stylua`、Go は `gofmt`、Python は `ruff_organize_imports` → `ruff_format`、`format_on_save` + `lsp_format = "fallback"`）。`stylua` は Mason 管理ではないので手動インストールが必要。
 
+### デバッガ（DAP）
+
+`lua/plugins/debug.lua` に nvim-dap + nvim-dap-ui + nvim-dap-go（delve）がある。`delve` は `lua/plugins/lsp.lua` の mason-tool-installer で導入する。キーマップは `<leader>d*`（`db` ブレークポイント, `dc` 開始/続行, `dn`/`di`/`do` ステップ, `dt` Go テストのデバッグ, `du` UI 切替 など）。`<leader>b` は neo-tree 専用のため使わない。
+
 ### 補完・スニペット
 
 `lua/plugins/cmp.lua` に LuaSnip と blink.cmp がある。blink.cmp は `preset = "none"` で全キーマップを自前定義（Tab/S-Tab で候補選択・スニペット移動、CR で確定）、`snippets.preset = 'luasnip'`。スニペットの読み込み元は 2 系統ある:
