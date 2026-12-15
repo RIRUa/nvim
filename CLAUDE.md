@@ -32,8 +32,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### デバッガ（DAP）
 
-`lua/plugins/debug.lua` に nvim-dap + nvim-dap-ui + nvim-dap-go（delve）がある。`delve` は環境ごとに用意する（Mason では導入しない）。基本の使い方は Docker 内の air + dlv への接続（下記の `Attach (docker)`）で、この場合ホスト側の `dlv` は不要。ローカルでのデバッグ（`<leader>dt` など）には PATH 上の `dlv` が必要。キーマップは `<leader>d*`（`db` ブレークポイント, `dc` 開始/続行, `dn`/`di`/`do` ステップ, `dt` Go テストのデバッグ, `du` UI 切替 など）。`<leader>b` は neo-tree 専用のため使わない。
-Docker 内の air + dlv へ接続する構成は `Attach (docker)`（専用アダプタ `go_remote`。ホスト側ポートは不定のため `DAP_REMOTE_PORT` → `docker ps` の公開ポート選択 → 手入力の順で解決）。コンテナ内のソースパスは環境変数 `DAP_REMOTE_ROOT`（既定 `/app`）で指定し、`substitutePath` でホストのカレントと対応付ける。
+`lua/plugins/debug.lua` に nvim-dap + nvim-dap-ui + nvim-dap-go（delve）がある。`delve` は環境ごとに用意する（Mason では導入しない）。基本の使い方は Docker 内の air + dlv への接続（下記の `Attach (docker / podman)`）で、この場合ホスト側の `dlv` は不要。ローカルでのデバッグ（`<leader>dt` など）には PATH 上の `dlv` が必要。キーマップは `<leader>d*`（`db` ブレークポイント, `dc` 開始/続行, `dn`/`di`/`do` ステップ, `dt` Go テストのデバッグ, `du` UI 切替 など）。`<leader>b` は neo-tree 専用のため使わない。
+Docker / Podman 内の air + dlv へ接続する構成は `Attach (docker / podman)`（専用アダプタ `go_remote`。ホスト側ポートは不定のため `DAP_REMOTE_PORT` → `docker ps` と `podman ps` の公開ポート選択（`DAP_CONTAINER_CLI` で一方に固定可） → 手入力の順で解決）。コンテナ内のソースパスは環境変数 `DAP_REMOTE_ROOT`（既定 `/app`）で指定し、`substitutePath` でホストのカレントと対応付ける。
 
 ### 補完・スニペット
 

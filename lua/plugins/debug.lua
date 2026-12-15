@@ -53,7 +53,23 @@ return {
             end
 
             -- ホスト側の公開ポートを決める（コンテナのポートが不定のため実行時に解決）
-            -- 1. 環境変数 DAP_REMOTE_PORT  2. docker ps の公開ポート一覧から選択  3. 手入力
+            -- 1. 環境変数 DAP_REMOTE_PORT  2. docker / podman ps の公開ポート一覧から選択  3. 手入力
+            -- 使うコンテナランタイムは環境変数 DAP_CONTAINER_CLI（docker / podman）で固定できる。
+            -- 未指定なら PATH 上にある docker と podman の両方を調べる
+            local function container_clis()
+                local cli = vim.env.DAP_CONTAINER_CLI
+                if cli and cli ~= "" then
+                    return { cli }
+                end
+                local list = {}
+                for _, c in ipairs({ "docker", "podman" }) do
+                    if vim.fn.executable(c) == 1 then
+                        table.insert(list, c)
+                    end
+                end
+                return list
+            end
+
             local function resolve_port()
                 local env = tonumber(vim.env.DAP_REMOTE_PORT)
                 if env then
@@ -61,14 +77,21 @@ return {
                 end
 
                 local ports = {}
-                local out = vim.fn.systemlist({ "docker", "ps", "--format", "{{.Names}}\t{{.Ports}}" })
-                if vim.v.shell_error == 0 then
-                    for _, line in ipairs(out) do
-                        local name, mapping = line:match("^(.-)\t(.*)$")
-                        -- 例: 0.0.0.0:49153->2345/tcp  → ホスト側 49153
-                        for host_port, cport in (mapping or ""):gmatch(":(%d+)%->(%d+)/tcp") do
-                            table.insert(ports,
-                                { port = tonumber(host_port), label = ("%s  :%s -> %s"):format(name, host_port, cport) })
+                local clis = container_clis()
+                for _, cli in ipairs(clis) do
+                    local out = vim.fn.systemlist({ cli, "ps", "--format", "{{.Names}}\t{{.Ports}}" })
+                    if vim.v.shell_error == 0 then
+                        for _, line in ipairs(out) do
+                            local name, mapping = line:match("^(.-)\t(.*)$")
+                            -- 例: 0.0.0.0:49153->2345/tcp  → ホスト側 49153
+                            for host_port, cport in (mapping or ""):gmatch(":(%d+)%->(%d+)/tcp") do
+                                local label = ("%s  :%s -> %s"):format(name, host_port, cport)
+                                -- 複数ランタイムがある場合のみ接頭辞で区別する
+                                if #clis > 1 then
+                                    label = ("[%s] %s"):format(cli, label)
+                                end
+                                table.insert(ports, { port = tonumber(host_port), label = label })
+                            end
                         end
                     end
                 end
@@ -97,7 +120,7 @@ return {
             -- substitutePath がズレるとブレークポイントが止まらない
             table.insert(dap.configurations.go, {
                 type = "go_remote",
-                name = "Attach (docker)",
+                name = "Attach (docker / podman)",
                 mode = "remote",
                 request = "attach",
                 host = "127.0.0.1",
