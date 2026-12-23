@@ -40,7 +40,7 @@ Docker / Podman 内の air + dlv へ接続する構成は `Attach (docker / podm
 `lua/plugins/cmp.lua` に LuaSnip と blink.cmp がある。blink.cmp は `preset = "none"` で全キーマップを自前定義（Tab/S-Tab で候補選択・スニペット移動、CR で確定）、`snippets.preset = 'luasnip'`。スニペットの読み込み元は 2 系統ある:
 
 - `lua/my_snippets/` — LuaSnip の Lua 形式スニペット（`from_lua` ローダー。現状 `go.lua` の `iferr`。treesitter（go パーサー）で囲んでいる関数の戻り値型を解析して `return` を組み立てる dynamic node を含む）
-- `snippets/` — VSCode 形式 JSON（LuaSnip の `from_vscode` ローダーで読む。friendly-snippets とプロジェクトの `.vscode/` も同じローダーで読み込む。blink.cmp は `luasnip` プリセットのため LuaSnip 経由でしかスニペットを読まない）
+- `snippets/` — VSCode 形式 JSON（LuaSnip の `from_vscode` ローダーの `lazy_load` で読む。`snippets/package.json` に言語とファイルの対応を書く必要がある。friendly-snippets も同様。プロジェクトの `.vscode/*.code-snippets` は `package.json` が無いため `load_standalone` で読み、言語は各スニペットの `scope` で指定する。blink.cmp は `luasnip` プリセットのため LuaSnip 経由でしかスニペットを読まない）
 
 `lua/plugins/treesitter.lua` は nvim-treesitter の `main` ブランチ API 前提（`require("nvim-treesitter").install` でパーサー導入、`FileType` autocmd で `vim.treesitter.start`）。パーサーのビルドに `tree-sitter-cli` が必要で、`lua/plugins/lsp.lua` の mason-tool-installer が Mason 経由で導入する（初回起動時はインストールが間に合わずパーサーのビルドエラーが出ることがあるので、その場合は nvim を再起動する）。
 
