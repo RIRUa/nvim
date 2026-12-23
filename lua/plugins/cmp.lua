@@ -15,9 +15,10 @@ return {
             local from_vscode = require("luasnip.loaders.from_vscode")
             from_vscode.lazy_load() -- friendly-snippets
             from_vscode.lazy_load({ paths = { vim.fn.stdpath("config") .. "/snippets" } })
-            local project_vscode_path = vim.fn.getcwd() .. "/.vscode"
-            if vim.fn.isdirectory(project_vscode_path) == 1 then
-                from_vscode.lazy_load({ paths = { project_vscode_path } })
+            -- プロジェクトの .vscode/*.code-snippets（package.json が無いので1ファイルずつ読む）
+            local pattern = vim.fn.getcwd() .. "/.vscode/*.code-snippets"
+            for _, file in ipairs(vim.fn.glob(pattern, false, true)) do
+                from_vscode.load_standalone({ path = file }) -- scope 指定も反映される
             end
         end
     },

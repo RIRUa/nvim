@@ -1,0 +1,8 @@
+{
+    "name": "my-snippets",
+    "contributes": {
+        "snippets": [
+            { "language": "go", "path": "./go.json" }
+        ]
+    }
+}
