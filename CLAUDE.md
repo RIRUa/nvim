@@ -58,6 +58,10 @@ Docker / Podman 内の air + dlv へ接続する構成は `Attach (docker / podm
 
 `lua/plugins/` は役割別にファイルが分かれている（`filer`=neo-tree, `finder`=telescope, `git`=gitsigns, `tab`=barbar, `status_line`=lualine, `visual`=tokyonight/bongo-cat, `treesitter`, `editor`=hlchunk など）。キーマップは各プラグインのスペック内（`keys` または `config`）で定義されており、集中管理ファイルはない。
 
+### tmux 連携
+
+`lua/plugins/tmux.lua`（vim-tmux-navigator）が `config.options` の `<C-h/j/k/l>` を上書きし、Neovim の分割の端では tmux のペインへ移動する。tmux 側の設定（`~/.tmux.conf`）はリポジトリに含めず、`README.md` の「tmux 連携」に記載している。
+
 ## 注意点
 
 - `folke/todo-comments.nvim` の設定は `lua/plugins/coding.lua`（詳細設定＋`]t`/`[t`）にある。
